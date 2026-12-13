@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SignalRadar — Live B2B Buying-Signal Alerts in Slack</title>
+  <meta name="description" content="Catch buyers complaining about your competitors on Hacker News, Bluesky, and GitHub Issues before they ever hit Google. Daily alerts piped straight into Slack." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23f97316'/%3E%3Ccircle cx='16' cy='16' r='7' fill='none' stroke='%23090b10' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='2.5' fill='%23090b10'/%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #07090e;
+      background-image:
+        radial-gradient(ellipse 70% 45% at 50% -10%, rgba(249, 115, 22, 0.14), transparent),
+        radial-gradient(ellipse 50% 35% at 85% 15%, rgba(16, 185, 129, 0.08), transparent);
+    }
+    .grid-bg {
+      background-size: 40px 40px;
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
+    }
+  </style>
+</head>
+<body class="text-slate-100 antialiased selection:bg-orange-500/30 selection:text-orange-100">
+
+  <!-- Sticky Navigation -->
+  <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-[#07090e]/85 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <a href="#" class="flex items-center gap-2.5 group">
+        <span class="h-8 w-8 rounded-lg bg-gradient-to-br from-orange-500 to-amber-500 flex items-center justify-center shadow-lg shadow-orange-500/20">
+          <svg class="w-4 h-4 text-slate-950" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle>
+            <circle cx="12" cy="12" r="4"></circle>
+            <line x1="12" y1="12" x2="19" y2="5"></line>
+          </svg>
+        </span>
+        <span class="font-semibold text-base tracking-tight text-white">SignalRadar</span>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-7 text-sm text-slate-400">
+        <a href="#slack-preview" class="hover:text-white transition">Slack Preview</a>
+        <a href="#how-it-works" class="hover:text-white transition">How It Works</a>
+        <a href="#pricing" class="hover:text-white transition">Pricing</a>
+      </nav>
+
+      <a href="#request-trial"
+         class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-medium text-white transition whitespace-nowrap">
+        Get 5 Leads — $1
+      </a>
+    </div>
+  </header>
+
+  <main class="grid-bg">
+
+    <!-- 1. Hero Section -->
+    <section class="max-w-5xl mx-auto px-4 sm:px-6 pt-16 sm:pt-24 pb-14 text-center">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900/90 border border-slate-800 text-xs text-slate-300 mb-6">
+        <span class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+        <span>Built for YC &amp; B2B Founders · 8 AM EST</span>
+      </div>
+
+      <h1 class="text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white leading-[1.1] max-w-4xl mx-auto">
+        Catch buyers complaining about your competitors before they ever hit Google.
+      </h1>
+
+      <p class="mt-5 text-base sm:text-xl text-slate-400 max-w-2xl mx-auto leading-relaxed">
+        Automated daily buying-intent alerts from Hacker News, Bluesky, and GitHub Issues — piped straight into your team's Slack.
+      </p>
+
+      <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3.5">
+        <a href="#request-trial"
+           class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 text-slate-950 font-semibold text-sm sm:text-base shadow-xl shadow-orange-500/20 transition">
+          Get Your First 5 Live Leads for $1
+        </a>
+        <a href="#slack-preview"
+           class="w-full sm:w-auto px-5 py-3.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-800 text-slate-300 hover:text-white text-sm font-medium transition">
+          See Live Slack Alert ↓
+        </a>
+      </div>
+
+      <!-- Source Pills -->
+      <div class="mt-10 flex flex-wrap items-center justify-center gap-2.5 text-xs font-mono text-slate-400">
+        <span class="px-2.5 py-1 rounded-md bg-slate-900/80 border border-slate-800 text-orange-300">Hacker News Algolia</span>
+        <span class="px-2.5 py-1 rounded-md bg-slate-900/80 border border-slate-800 text-sky-300">Bluesky Public Search</span>
+        <span class="px-2.5 py-1 rounded-md bg-slate-900/80 border border-slate-800 text-purple-300">GitHub Open Issues</span>
+        <span class="px-2.5 py-1 rounded-md bg-slate-900/80 border border-slate-800 text-emerald-300">95%+ Noise Filtered</span>
+      </div>
+    </section>
+
+    <!-- 2. Realistic Slack Alert Preview (Visual Centerpiece) -->
+    <section id="slack-preview" class="scroll-mt-24 max-w-4xl mx-auto px-4 sm:px-6 pb-20">
+      <div class="rounded-2xl border border-slate-800 bg-[#0d111a] shadow-2xl shadow-black/70 overflow-hidden">
+
+        <!-- Slack Window Chrome -->
+        <div class="px-4 py-3 border-b border-slate-800/90 bg-[#0a0d14] flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="h-3 w-3 rounded-full bg-rose-500/70"></span>
+              <span class="h-3 w-3 rounded-full bg-amber-500/70"></span>
+              <span class="h-3 w-3 rounded-full bg-emerald-500/70"></span>
+            </div>
+            <div class="h-4 w-px bg-slate-800"></div>
+            <div class="flex items-center gap-1.5 text-sm font-semibold text-white truncate">
+              <span class="text-slate-400">#</span>
+              <span>growth-signals</span>
+            </div>
+          </div>
+          <span class="text-[11px] font-mono text-slate-400 shrink-0"><span class="hidden sm:inline">Daily Digest · </span>8:00 AM EST</span>
+        </div>
+
+        <!-- Slack Message Body -->
+        <div class="p-4 sm:p-6 space-y-5">
+          <div class="flex items-start gap-3.5">
+            <!-- Bot Avatar -->
+            <div class="h-10 w-10 rounded-lg bg-gradient-to-br from-orange-500 to-amber-500 flex items-center justify-center shrink-0 shadow-md shadow-orange-500/20">
+              <svg class="w-5 h-5 text-slate-950" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"></circle>
+                <circle cx="12" cy="12" r="4"></circle>
+                <line x1="12" y1="12" x2="19" y2="5"></line>
+              </svg>
+            </div>
+
+            <div class="flex-1 min-w-0 space-y-3">
+              <!-- Bot Header -->
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-semibold text-sm text-white">SignalRadar</span>
+                <span class="px-1.5 py-0.5 rounded bg-slate-800 text-[10px] font-mono uppercase tracking-wider text-slate-300 border border-slate-700">APP</span>
+                <span class="text-xs text-slate-500">8:00 AM</span>
+                <span class="text-xs text-slate-400">· Found <strong class="text-emerald-300 font-semibold">2 high-intent buyers</strong> (filtered 114 noisy posts)</span>
+              </div>
+
+              <!-- Alert Card 1 -->
+              <div class="rounded-lg bg-[#121824] border border-slate-800 border-l-4 border-l-emerald-500 p-4 space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-mono text-xs font-bold">
+                      9/10 Intent
+                    </span>
+                    <span class="px-2 py-0.5 rounded bg-orange-500/15 text-orange-300 border border-orange-500/30 text-[11px] font-medium">
+                      Hacker News
+                    </span>
+                    <span class="px-2 py-0.5 rounded bg-slate-800 text-amber-300 border border-slate-700 font-mono text-[11px]">
+                      SendGrid + too expensive
+                    </span>
+                  </div>
+                  <span class="text-[11px] text-slate-500 font-mono">14m ago</span>
+                </div>
+
+                <p class="text-sm font-medium text-white leading-snug">
+                  "SendGrid bumped us into the next tier at $499/mo and deliverability tanked last week — what are YC teams switching to for transactional email?"
+                </p>
+
+                <p class="text-xs text-slate-300 leading-relaxed">
+                  <span class="font-semibold text-emerald-300">Why:</span> Poster hit a SendGrid pricing cliff in production and is actively evaluating drop-in alternatives.
+                </p>
+
+                <div class="pt-1 flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-[11px] text-slate-400 italic">Suggested reply drafted &amp; attached in thread</span>
+                  <a href="#request-trial"
+                     class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-white transition">
+                    <span>Open Thread</span>
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                </div>
+              </div>
+
+              <!-- Alert Card 2 -->
+              <div class="rounded-lg bg-[#121824] border border-slate-800 border-l-4 border-l-emerald-500 p-4 space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-mono text-xs font-bold">
+                      9/10 Intent
+                    </span>
+                    <span class="px-2 py-0.5 rounded bg-purple-500/15 text-purple-300 border border-purple-500/30 text-[11px] font-medium">
+                      GitHub Issues
+                    </span>
+                    <span class="px-2 py-0.5 rounded bg-slate-800 text-amber-300 border border-slate-700 font-mono text-[11px]">
+                      Mailgun + migrating off
+                    </span>
+                  </div>
+                  <span class="text-[11px] text-slate-500 font-mono">2h ago</span>
+                </div>
+
+                <p class="text-sm font-medium text-white leading-snug">
+                  "Chore: Drop Mailgun SDK &amp; migrate production alerts — hitting undocumented rate limits and webhook retries are silently failing."
+                </p>
+
+                <p class="text-xs text-slate-300 leading-relaxed">
+                  <span class="font-semibold text-emerald-300">Why:</span> Engineering team has an open production migration ticket to replace Mailgun immediately.
+                </p>
+
+                <div class="pt-1 flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-[11px] text-slate-400 italic">Suggested reply drafted &amp; attached in thread</span>
+                  <a href="#request-trial"
+                     class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-white transition">
+                    <span>Open Thread</span>
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                </div>
+              </div>
+
+              <!-- Slack Reactions -->
+              <div class="flex items-center gap-2 pt-0.5 text-xs">
+                <span class="px-2 py-0.5 rounded-full bg-slate-800/90 border border-slate-700 text-slate-300">🔥 3</span>
+                <span class="px-2 py-0.5 rounded-full bg-slate-800/90 border border-slate-700 text-slate-300">🚀 2</span>
+                <span class="text-slate-500 ml-1">Founder replied to #1 in 11 mins</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. How It Works (3 Steps) -->
+    <section id="how-it-works" class="scroll-mt-24 border-t border-slate-800/80 bg-[#080b11]/80 py-20">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6">
+        <div class="text-center max-w-2xl mx-auto mb-12">
+          <span class="text-xs font-mono uppercase tracking-widest text-orange-400">How It Works</span>
+          <h2 class="mt-2 text-2xl sm:text-4xl font-bold text-white tracking-tight">
+            Zero setup. Signal over noise.
+          </h2>
+          <p class="mt-3 text-sm sm:text-base text-slate-400">
+            Stop manually searching HN or guessing keywords. Get verified commercial pain directly from the threads buyers already write.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <!-- Step 1 -->
+          <div class="rounded-xl bg-[#0d111a] border border-slate-800/90 p-6 space-y-3">
+            <div class="h-9 w-9 rounded-lg bg-orange-500/15 border border-orange-500/30 text-orange-300 font-mono text-sm font-bold flex items-center justify-center">
+              01
+            </div>
+            <h3 class="text-base font-semibold text-white">
+              Share your URL &amp; top 5 competitors
+            </h3>
+            <p class="text-sm text-slate-400 leading-relaxed">
+              Send your startup domain and the legacy tools your buyers switch away from. We build high-intent competitor and bottleneck queries automatically.
+            </p>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="rounded-xl bg-[#0d111a] border border-slate-800/90 p-6 space-y-3">
+            <div class="h-9 w-9 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-mono text-sm font-bold flex items-center justify-center">
+              02
+            </div>
+            <h3 class="text-base font-semibold text-white">
+              Our signal engine filters 95%+ of noise across live dev/founder channels
+            </h3>
+            <p class="text-sm text-slate-400 leading-relaxed">
+              Token-proximity scoring and self-promo/template filters strip out Show HN launches, job posts, and PR spam across Hacker News, Bluesky, and GitHub Issues.
+            </p>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="rounded-xl bg-[#0d111a] border border-slate-800/90 p-6 space-y-3">
+            <div class="h-9 w-9 rounded-lg bg-sky-500/15 border border-sky-500/30 text-sky-300 font-mono text-sm font-bold flex items-center justify-center">
+              03
+            </div>
+            <h3 class="text-base font-semibold text-white">
+              High-intent buyers land in your Slack every morning at 8 AM EST
+            </h3>
+            <p class="text-sm text-slate-400 leading-relaxed">
+              Wake up to deduplicated, 7–10/10 buyer threads with direct links, one-line intent summaries, and non-spammy technical reply drafts.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Simple Transparent Pricing -->
+    <section id="pricing" class="scroll-mt-24 border-t border-slate-800/80 py-20">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6">
+        <div class="text-center max-w-xl mx-auto mb-12">
+          <span class="text-xs font-mono uppercase tracking-widest text-emerald-400">Pricing</span>
+          <h2 class="mt-2 text-2xl sm:text-4xl font-bold text-white tracking-tight">
+            Prove ROI with 5 live leads for $1.
+          </h2>
+          <p class="mt-3 text-sm sm:text-base text-slate-400">
+            Built for lean YC teams. No annual contracts, no per-seat tax.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Tier 1: $1 Starter Pilot -->
+          <div class="rounded-2xl bg-[#0d111a] border border-slate-800 p-7 flex flex-col justify-between space-y-6">
+            <div class="space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="text-lg font-semibold text-white">$1 Starter Pilot</h3>
+                <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-xs font-medium">
+                  1-Time Trial
+                </span>
+              </div>
+              <div class="flex items-baseline gap-1.5">
+                <span class="text-4xl font-bold text-white">$1</span>
+                <span class="text-sm text-slate-400">/ first 5 leads + 7-day pilot</span>
+              </div>
+              <p class="text-sm text-slate-300">
+                Live Slack feed for your startup, zero setup.
+              </p>
+              <ul class="space-y-2.5 text-sm text-slate-400 pt-2 border-t border-slate-800/80">
+                <li class="flex items-start gap-2">
+                  <span class="text-emerald-400 font-bold">✓</span>
+                  <span>5+ verified live buying-intent leads upfront</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="text-emerald-400 font-bold">✓</span>
+                  <span>7 days of automated Slack webhook alerts</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="text-emerald-400 font-bold">✓</span>
+                  <span>HN, Bluesky &amp; GitHub Issues coverage</span>
+                </li>
+              </ul>
+            </div>
+
+            <a href="#request-trial"
+               class="block w-full text-center py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sm font-semibold text-white transition">
+              Get 5 Live Leads — $1
+            </a>
+          </div>
+
+          <!-- Tier 2: Growth Radar -->
+          <div class="rounded-2xl bg-gradient-to-b from-[#131a29] to-[#0d111a] border border-orange-500/50 p-7 flex flex-col justify-between space-y-6 shadow-xl shadow-orange-950/20">
+            <div class="space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="text-lg font-semibold text-white">Growth Radar</h3>
+                <span class="px-2.5 py-0.5 rounded-full bg-orange-500/20 text-orange-300 border border-orange-500/40 text-xs font-medium">
+                  Full Automation
+                </span>
+              </div>
+              <div class="flex items-baseline gap-1.5">
+                <span class="text-4xl font-bold text-white">$49</span>
+                <span class="text-sm text-slate-400">/ month</span>
+              </div>
+              <p class="text-sm text-slate-300">
+                Daily Slack alerts, up to 10 competitors, custom keyword tuning.
+              </p>
+              <ul class="space-y-2.5 text-sm text-slate-300 pt-2 border-t border-slate-800/80">
+                <li class="flex items-start gap-2">
+                  <span class="text-orange-400 font-bold">✓</span>
+                  <span>Up to 10 competitors &amp; custom keyword tuning</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="text-orange-400 font-bold">✓</span>
+                  <span>Daily 8:00 AM EST Slack alerts + deduplication</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="text-orange-400 font-bold">✓</span>
+                  <span>Custom noise rules &amp; weekly keyword tuning</span>
+                </li>
+              </ul>
+            </div>
+
+            <a href="#request-trial"
+               class="block w-full text-center py-3 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 text-slate-950 text-sm font-semibold transition">
+              Start With $1 Pilot First
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Quick Trial Request Section -->
+    <section id="request-trial" class="scroll-mt-24 border-t border-slate-800/80 bg-[#080b11]/90 py-20">
+      <div class="max-w-2xl mx-auto px-4 sm:px-6">
+        <div class="rounded-2xl bg-[#0d111a] border border-slate-800 p-6 sm:p-8 shadow-2xl space-y-6">
+          <div class="space-y-2">
+            <span class="text-xs font-mono uppercase tracking-widest text-orange-400">$1 TRIAL REQUEST</span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+              Get your first 5 live leads for $1.
+            </h2>
+            <p class="text-sm text-slate-400">
+              Drop your URL and top 2 competitors. We'll run a live scan and deliver 5 verified buyer threads within 24 hours.
+            </p>
+          </div>
+
+          <form id="trialForm" action="https://formspree.io/f/xpprpeno" method="POST" class="space-y-4">
+            <div>
+              <label for="startupUrl" class="block text-xs font-medium text-slate-300 mb-1.5">
+                Startup URL *
+              </label>
+              <input id="startupUrl" name="startup_url" type="url" required
+                placeholder="https://yourstartup.com"
+                class="w-full rounded-xl bg-[#07090e] border border-slate-700/80 focus:border-orange-500 focus:outline-none px-4 py-3 text-sm text-white placeholder-slate-500" />
+            </div>
+
+            <div>
+              <label for="topCompetitors" class="block text-xs font-medium text-slate-300 mb-1.5">
+                Top 2 Competitors *
+              </label>
+              <input id="topCompetitors" name="top_competitors" type="text" required
+                placeholder="e.g. SendGrid, Mailgun"
+                class="w-full rounded-xl bg-[#07090e] border border-slate-700/80 focus:border-orange-500 focus:outline-none px-4 py-3 text-sm text-white placeholder-slate-500" />
+            </div>
+
+            <div>
+              <label for="founderContact" class="block text-xs font-medium text-slate-300 mb-1.5">
+                Founder Email or X Handle *
+              </label>
+              <input id="founderContact" name="founder_contact" type="text" required
+                placeholder="founder@startup.com or @yourhandle"
+                class="w-full rounded-xl bg-[#07090e] border border-slate-700/80 focus:border-orange-500 focus:outline-none px-4 py-3 text-sm text-white placeholder-slate-500" />
+            </div>
+
+            <button id="submitBtn" type="submit"
+              class="w-full py-3.5 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 disabled:opacity-60 text-slate-950 font-semibold text-sm sm:text-base shadow-lg shadow-orange-500/20 transition">
+              Reserve My 5 Live Leads ($1) -&gt;
+            </button>
+          </form>
+
+          <!-- Post-Submit Confirmation Box -->
+          <div id="formSuccess" class="hidden rounded-xl border border-emerald-500/40 bg-emerald-950/30 p-5 text-sm text-emerald-100 space-y-4">
+            <div class="flex items-start gap-3">
+              <span class="h-6 w-6 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 flex items-center justify-center shrink-0 text-xs font-bold">✓</span>
+              <p id="formSuccessMsg" class="leading-relaxed"></p>
+            </div>
+            <a id="checkoutBtn" href="#" target="_blank" rel="noopener noreferrer"
+               class="hidden w-full text-center py-3 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 text-slate-950 font-semibold text-sm shadow-lg shadow-orange-500/20 transition">
+              Pay $1 &amp; Unlock 5 Leads -&gt;
+            </a>
+          </div>
+
+          <!-- Submission Error Banner -->
+          <div id="formError" class="hidden rounded-xl border border-rose-500/40 bg-rose-950/30 p-4 text-xs sm:text-sm text-rose-200"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-slate-800/80 bg-[#07090e] py-8">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+      <div class="flex items-center gap-2">
+        <span class="font-semibold text-slate-300">SignalRadar</span>
+        <span>·</span>
+        <span>Live B2B Buying-Signal Intelligence</span>
+      </div>
+      <div>Hacker News · Bluesky · GitHub Issues → Slack</div>
+    </div>
+  </footer>
+
+  <script>
+    const TRIAL_PAYMENT_URL = ""; // Paste your $1 PayPal.me, Dodo Payments, or Polar link here
+
+    const trialForm = document.getElementById('trialForm');
+    const formSuccess = document.getElementById('formSuccess');
+    const formSuccessMsg = document.getElementById('formSuccessMsg');
+    const checkoutBtn = document.getElementById('checkoutBtn');
+    const formError = document.getElementById('formError');
+    const submitBtn = document.getElementById('submitBtn');
+
+    trialForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      formError.classList.add('hidden');
+      formError.textContent = '';
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Submitting...';
+
+      try {
+        const resp = await fetch(trialForm.action, {
+          method: 'POST',
+          headers: { Accept: 'application/json' },
+          body: new FormData(trialForm),
+        });
+
+        if (!resp.ok) {
+          const errData = await resp.json().catch(() => ({}));
+          const errMsg = errData.error || (Array.isArray(errData.errors) ? errData.errors.map((e) => e.message).join(', ') : '') || `HTTP ${resp.status}`;
+          throw new Error(errMsg);
+        }
+
+        trialForm.classList.add('hidden');
+        formSuccess.classList.remove('hidden');
+
+        const paymentUrl = TRIAL_PAYMENT_URL.trim();
+        if (paymentUrl) {
+          formSuccessMsg.textContent = 'Details received! Complete your $1 trial checkout below to trigger your live scan:';
+          checkoutBtn.href = paymentUrl;
+          checkoutBtn.classList.remove('hidden');
+          checkoutBtn.classList.add('block');
+        } else {
+          formSuccessMsg.textContent = "Details received! We'll send your $1 payment link & live scan confirmation shortly.";
+          checkoutBtn.classList.add('hidden');
+          checkoutBtn.classList.remove('block');
+        }
+      } catch (err) {
+        formError.textContent = `Could not submit your request right now (${err.message}). Please check your details and try again.`;
+        formError.classList.remove('hidden');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Reserve My 5 Live Leads ($1) ->';
+      }
+    });
+  </script>
+</body>
+</html>

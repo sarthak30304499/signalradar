@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YC Live Buying-Signal Radar</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23f97316'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='sans-serif' font-weight='bold' font-size='14' fill='%23090b10'%3EYC%3C/text%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            surface: '#0c0f16',
+            panel: '#121722',
+            panelHover: '#171e2c',
+            borderSubtle: '#222a3a'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background: radial-gradient(circle at top right, rgba(249, 115, 22, 0.08), transparent 36%),
+                  radial-gradient(circle at top left, rgba(16, 185, 129, 0.07), transparent 34%),
+                  #090b10;
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0c0f16; }
+    ::-webkit-scrollbar-thumb { background: #263044; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #36435e; }
+  </style>
+</head>
+<body class="text-slate-100 antialiased min-h-screen flex flex-col">
+
+  <!-- Top Header -->
+  <header class="border-b border-slate-800/80 bg-[#0b0e14]/90 backdrop-blur sticky top-0 z-30">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="h-9 w-9 rounded-lg bg-gradient-to-br from-orange-500 to-amber-500 flex items-center justify-center shadow-lg shadow-orange-500/20 font-bold text-slate-950 text-sm">
+          YC
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-semibold tracking-tight text-white flex items-center gap-2">
+            Live Buying-Signal Radar
+            <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+              $0 Public Sources
+            </span>
+          </h1>
+          <p class="text-xs text-slate-400">Hacker News · Bluesky · Reddit RSS · GitHub Issues → Zero-API Local Intent Engine → Founder Cold DM</p>
+        </div>
+      </div>
+
+      <div id="envBadges" class="flex flex-wrap items-center gap-2 text-xs">
+        <span id="engineBadge" class="px-2.5 py-1 rounded-md bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-medium">
+          Local Intent Engine: Active (Unlimited / $0)
+        </span>
+        <span id="githubBadge" class="px-2.5 py-1 rounded-md bg-slate-800/90 border border-slate-700 text-slate-300">
+          GitHub: Checking...
+        </span>
+        <button id="refreshEnvBtn" type="button"
+          class="px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition">
+          Re-check .env
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast / Alert Container -->
+  <div id="toastBox" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+  <!-- Main Workspace Grid -->
+  <div class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+    <!-- Left Sidebar: Saved YC Startups -->
+    <aside class="lg:col-span-3 space-y-4 lg:sticky lg:top-20 lg:self-start">
+      <div class="rounded-xl bg-[#111520] border border-slate-800/90 p-4">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="text-sm font-semibold text-white">Saved Startups</h2>
+            <p class="text-xs text-slate-400">Stored in <code class="font-mono text-slate-300">targets/*.json</code></p>
+          </div>
+          <button id="newTargetBtn" type="button"
+            class="text-xs px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+            + New
+          </button>
+        </div>
+
+        <div id="savedTargetsList" class="space-y-2 max-h-[420px] overflow-y-auto pr-1">
+          <div class="text-xs text-slate-500 py-4 text-center">Loading saved targets...</div>
+        </div>
+      </div>
+
+      <!-- Automation Info Box -->
+      <div class="rounded-xl bg-[#111520] border border-slate-800/90 p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">24/7 Cloud Automation</h3>
+          <span class="text-[11px] px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30 font-mono">8:00 AM EST</span>
+        </div>
+        <p class="text-xs text-slate-400 leading-relaxed">
+          Save a startup target below and optionally add <code class="font-mono text-slate-200">SLACK_WEBHOOK_URL</code> to GitHub Secrets. <code class="font-mono text-slate-200">.github/workflows/daily_radar.yml</code> runs the Zero-API engine headlessly every morning.
+        </p>
+      </div>
+    </aside>
+
+    <!-- Main Right Content -->
+    <main class="lg:col-span-9 space-y-5">
+
+      <!-- 1. Startup Profiler & Strategy Card -->
+      <section class="rounded-xl bg-[#111520] border border-slate-800/90 p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
+          <div>
+            <h2 class="text-base font-semibold text-white">1. Target Startup Profiler</h2>
+            <p class="text-xs text-slate-400">Profile any YC startup, auto-generate buying-intent queries locally with zero API keys, and customize before scanning.</p>
+          </div>
+          <button id="fillSampleBtn" type="button"
+            class="text-xs px-3 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+            Load Sample Preset
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label for="startupName" class="block text-xs font-medium text-slate-300 mb-1.5">YC Startup Name *</label>
+            <input id="startupName" type="text" placeholder="e.g. PostHog, Trigger.dev, Resend"
+              class="w-full rounded-lg bg-[#0a0d14] border border-slate-700/80 focus:border-orange-500 focus:outline-none px-3 py-2 text-sm text-white placeholder-slate-500" />
+          </div>
+
+          <div>
+            <label for="websiteUrl" class="block text-xs font-medium text-slate-300 mb-1.5">Website URL (optional auto-context)</label>
+            <div class="flex gap-2">
+              <input id="websiteUrl" type="url" placeholder="https://startup.com"
+                class="flex-1 rounded-lg bg-[#0a0d14] border border-slate-700/80 focus:border-orange-500 focus:outline-none px-3 py-2 text-sm text-white placeholder-slate-500" />
+              <button id="fetchUrlBtn" type="button"
+                class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 whitespace-nowrap transition">
+                Fetch Text
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label for="productSummary" class="block text-xs font-medium text-slate-300 mb-1.5">
+            Product Summary (1-2 sentences, or leave blank &amp; enter URL above)
+          </label>
+          <textarea id="productSummary" rows="2"
+            placeholder="Open-source developer platform for product analytics, session replay, feature flags, and A/B testing."
+            class="w-full rounded-lg bg-[#0a0d14] border border-slate-700/80 focus:border-orange-500 focus:outline-none px-3 py-2 text-sm text-white placeholder-slate-500"></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="competitorsInput" class="text-xs font-medium text-slate-300">Competitors (comma-separated)</label>
+              <span id="competitorCount" class="text-[11px] text-slate-400">0 listed</span>
+            </div>
+            <input id="competitorsInput" type="text" placeholder="Mixpanel, Amplitude, Heap, Pendo, FullStory"
+              class="w-full rounded-lg bg-[#0a0d14] border border-slate-700/80 focus:border-orange-500 focus:outline-none px-3 py-2 text-sm text-white placeholder-slate-500" />
+            <div id="competitorChips" class="flex flex-wrap gap-1.5 mt-2"></div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="queriesInput" class="text-xs font-medium text-slate-300">Buying-Signal Queries (one per line) *</label>
+              <span id="queryCount" class="text-[11px] text-slate-400">0 queries</span>
+            </div>
+            <textarea id="queriesInput" rows="4"
+              placeholder="Mixpanel alternative&#10;Amplitude too expensive&#10;session replay tool recommendation"
+              class="w-full rounded-lg bg-[#0a0d14] border border-slate-700/80 focus:border-orange-500 focus:outline-none px-3 py-2 text-xs font-mono text-slate-100 placeholder-slate-500"></textarea>
+          </div>
+        </div>
+
+        <!-- Scan Settings & Webhook -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-1">
+          <div>
+            <label for="daysBack" class="block text-xs font-medium text-slate-300 mb-1">Lookback Window (days)</label>
+            <input id="daysBack" type="number" min="1" max="90" value="7"
+              class="w-full rounded-lg bg-[#0a0d14] border border-slate-700/80 focus:border-orange-500 focus:outline-none px-3 py-1.5 text-sm text-white" />
+          </div>
+
+          <div>
+            <label for="minScore" class="block text-xs font-medium text-slate-300 mb-1">Min Intent Score (1-10)</label>
+            <input id="minScore" type="number" min="1" max="10" value="7"
+              class="w-full rounded-lg bg-[#0a0d14] border border-slate-700/80 focus:border-orange-500 focus:outline-none px-3 py-1.5 text-sm text-white" />
+          </div>
+
+          <div class="sm:col-span-2">
+            <label for="slackWebhook" class="block text-xs font-medium text-slate-300 mb-1">
+              Slack Incoming Webhook URL (optional; falls back to <code class="font-mono text-slate-400">.env</code>)
+            </label>
+            <input id="slackWebhook" type="url" placeholder="https://hooks.slack.com/services/T.../B.../..."
+              class="w-full rounded-lg bg-[#0a0d14] border border-slate-700/80 focus:border-orange-500 focus:outline-none px-3 py-1.5 text-sm text-white placeholder-slate-500" />
+          </div>
+        </div>
+
+        <!-- Sources & Testing Toggle -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1 border-t border-slate-800/70">
+          <div class="flex flex-wrap items-center gap-4 text-xs text-slate-300">
+            <span class="text-slate-400 font-medium">Sources:</span>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer">
+              <input type="checkbox" class="sourceCheck accent-orange-500" value="hacker_news" checked />
+              Hacker News
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer">
+              <input type="checkbox" class="sourceCheck accent-sky-400" value="bluesky" checked />
+              Bluesky
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer">
+              <input type="checkbox" class="sourceCheck accent-orange-500" value="reddit" checked />
+              Reddit RSS
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer">
+              <input type="checkbox" class="sourceCheck accent-orange-500" value="github" checked />
+              GitHub Issues
+            </label>
+          </div>
+
+          <label class="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+            <input id="includeSeen" type="checkbox" class="accent-emerald-500" />
+            Include previously seen URLs (for testing)
+          </label>
+        </div>
+
+        <!-- Primary Action Buttons -->
+        <div class="flex flex-wrap items-center gap-2.5 pt-2">
+          <button id="autoStrategyBtn" type="button"
+            class="px-4 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white text-sm font-medium flex items-center gap-2 transition shadow-lg shadow-indigo-950/50">
+            <span id="strategySpinner" class="hidden h-4 w-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+            <span>Auto-Generate Strategy</span>
+          </button>
+
+          <button id="runScanBtn" type="button"
+            class="px-4 py-2.5 rounded-lg bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 disabled:opacity-50 text-slate-950 text-sm font-semibold flex items-center gap-2 transition shadow-lg shadow-orange-950/50">
+            <span id="scanSpinner" class="hidden h-4 w-4 border-2 border-slate-950/30 border-t-slate-950 rounded-full animate-spin"></span>
+            <span>Run Live Signal Scan</span>
+          </button>
+
+          <button id="saveTargetBtn" type="button"
+            class="px-3.5 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-sm font-medium transition">
+            Save Target Config
+          </button>
+
+          <button id="testSlackBtn" type="button"
+            class="px-3.5 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-sm font-medium transition">
+            Send Test Alert to Slack
+          </button>
+        </div>
+
+        <!-- Live Scan Progress Banner -->
+        <div id="liveProgress" class="hidden rounded-lg bg-slate-900/90 border border-orange-500/40 px-4 py-3 text-xs text-slate-200 flex items-center gap-3">
+          <span class="h-3.5 w-3.5 border-2 border-orange-400/30 border-t-orange-400 rounded-full animate-spin shrink-0"></span>
+          <span id="liveProgressText">Scanning Hacker News, Reddit RSS, and GitHub Issues...</span>
+        </div>
+      </section>
+
+      <!-- 2. Source Health & Scan Telemetry -->
+      <section id="healthSection" class="hidden rounded-xl bg-[#111520] border border-slate-800/90 p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-sm font-semibold text-white">2. Source Health &amp; Signal Funnel</h2>
+          <div id="funnelStats" class="flex flex-wrap gap-2 text-xs"></div>
+        </div>
+
+        <div id="scanSummaryStrip" class="rounded-lg bg-emerald-950/25 border border-emerald-500/30 px-3.5 py-2.5 text-xs font-mono text-emerald-200"></div>
+
+        <div id="geminiErrorBox" class="hidden rounded-lg bg-rose-950/40 border border-rose-500/40 px-4 py-3 text-xs text-rose-200"></div>
+
+        <div id="sourceHealthGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3"></div>
+      </section>
+
+      <!-- 3. YC Founder Outreach Generator -->
+      <section id="outreachSection" class="hidden rounded-xl bg-[#111520] border border-slate-800/90 p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-sm font-semibold text-white flex items-center gap-2">
+              3. Founder Cold DM (YC Outreach Ready)
+              <span id="dmSelectedBadge" class="text-[11px] font-normal px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                0 selected
+              </span>
+            </h2>
+            <p class="text-xs text-slate-400">One lead per line with platform + intent summary + direct URL. Toggle "Include in DM" on cards below to update live.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="copyDmBtn" type="button"
+              class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium transition">
+              Copy Founder DM
+            </button>
+            <button id="downloadBriefBtn" type="button"
+              class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-medium transition">
+              Download outreach_brief.md
+            </button>
+          </div>
+        </div>
+
+        <textarea id="founderDmOutput" rows="8"
+          class="w-full rounded-lg bg-[#0a0d14] border border-slate-700/80 focus:border-emerald-500 focus:outline-none p-3.5 text-sm text-slate-100 leading-relaxed font-sans resize-y"></textarea>
+      </section>
+
+      <!-- 4. Qualified Buying Leads -->
+      <section id="leadsSection" class="hidden rounded-xl bg-[#111520] border border-slate-800/90 p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80 pb-3">
+          <div>
+            <h2 class="text-base font-semibold text-white">
+              4. Qualified Buying Leads (<span id="qualifiedCount">0</span>)
+            </h2>
+            <p class="text-xs text-slate-400">Sorted highest buying-intent score first. Filtered by your min score threshold.</p>
+          </div>
+          <div id="sourceFilterTabs" class="flex flex-wrap gap-1.5 text-xs">
+            <button data-filter="all" class="filterTab px-2.5 py-1 rounded-md bg-orange-500 text-slate-950 font-semibold">All</button>
+            <button data-filter="hacker_news" class="filterTab px-2.5 py-1 rounded-md bg-slate-800 text-slate-300 hover:bg-slate-700">Hacker News</button>
+            <button data-filter="bluesky" class="filterTab px-2.5 py-1 rounded-md bg-slate-800 text-slate-300 hover:bg-slate-700">Bluesky</button>
+            <button data-filter="reddit" class="filterTab px-2.5 py-1 rounded-md bg-slate-800 text-slate-300 hover:bg-slate-700">Reddit</button>
+            <button data-filter="github" class="filterTab px-2.5 py-1 rounded-md bg-slate-800 text-slate-300 hover:bg-slate-700">GitHub Issues</button>
+          </div>
+        </div>
+
+        <div id="leadsContainer" class="space-y-3"></div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    const state = {
+      lastScan: null,
+      activeSourceFilter: 'all',
+      health: null,
+      selectedDmLeadIds: new Set(),
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function safeUrl(raw) {
+      if (!raw || typeof raw !== 'string') return '#';
+      const trimmed = raw.trim();
+      if (/^https?:\/\//i.test(trimmed)) return trimmed;
+      return '#';
+    }
+
+    function showToast(message, type = 'info') {
+      const box = $('toastBox');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-100',
+        error: 'bg-rose-950/95 border-rose-500/50 text-rose-100',
+        warn: 'bg-amber-950/95 border-amber-500/50 text-amber-100',
+        info: 'bg-slate-900/95 border-slate-700 text-slate-100',
+      };
+      toast.className = `px-4 py-3 rounded-lg border shadow-xl text-xs leading-relaxed transition-opacity duration-300 ${colors[type] || colors.info}`;
+      toast.textContent = message;
+      box.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 4200);
+    }
+
+    function parseListText(text, separatorRegex) {
+      return text
+        .split(separatorRegex)
+        .map((s) => s.trim())
+        .filter(Boolean);
+    }
+
+    function getCompetitors() {
+      return parseListText($('competitorsInput').value, /[,\n]+/);
+    }
+
+    function getQueries() {
+      return parseListText($('queriesInput').value, /\n+/);
+    }
+
+    function getEnabledSources() {
+      return Array.from(document.querySelectorAll('.sourceCheck:checked')).map((el) => el.value);
+    }
+
+    function renderCompetitorChips() {
+      const comps = getCompetitors();
+      $('competitorCount').textContent = `${comps.length} listed`;
+      const container = $('competitorChips');
+      container.replaceChildren();
+      comps.forEach((comp) => {
+        const chip = document.createElement('span');
+        chip.className = 'px-2 py-0.5 rounded-md bg-slate-800 border border-slate-700 text-[11px] text-slate-300';
+        chip.textContent = comp;
+        container.appendChild(chip);
+      });
+    }
+
+    function updateQueryCount() {
+      const queries = getQueries();
+      $('queryCount').textContent = `${queries.length} queries`;
+    }
+
+    async function apiJson(url, options = {}) {
+      const resp = await fetch(url, {
+        headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
+        ...options,
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) {
+        const detail = data.detail;
+        const msg = typeof detail === 'object' && detail !== null
+          ? (detail.message || JSON.stringify(detail))
+          : (detail || `HTTP ${resp.status}`);
+        throw new Error(msg);
+      }
+      return data;
+    }
+
+    async function checkHealth() {
+      try {
+        const data = await apiJson('/api/health');
+        state.health = data;
+
+        const engineBadge = $('engineBadge');
+        if (data.gemini_configured) {
+          engineBadge.className = 'px-2.5 py-1 rounded-md bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-medium';
+          engineBadge.textContent = `Local Engine + Gemini (${data.gemini_model})`;
+        } else {
+          engineBadge.className = 'px-2.5 py-1 rounded-md bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-medium';
+          engineBadge.textContent = 'Local Intent Engine: Active (Unlimited / $0)';
+        }
+
+        const ghBadge = $('githubBadge');
+        if (data.github_token_configured) {
+          ghBadge.className = 'px-2.5 py-1 rounded-md bg-emerald-500/15 border border-emerald-500/40 text-emerald-300';
+          ghBadge.textContent = 'GitHub Token: Active';
+        } else {
+          ghBadge.className = 'px-2.5 py-1 rounded-md bg-slate-800/90 border border-slate-700 text-slate-300';
+          ghBadge.textContent = 'GitHub: Public (2s delay)';
+        }
+      } catch (err) {
+        showToast(`Health check failed: ${err.message}`, 'error');
+      }
+    }
+
+    async function loadSavedTargets() {
+      const container = $('savedTargetsList');
+      try {
+        const data = await apiJson('/api/targets');
+        const targets = data.targets || [];
+        container.replaceChildren();
+
+        if (!targets.length) {
+          const empty = document.createElement('div');
+          empty.className = 'text-xs text-slate-500 py-5 text-center border border-dashed border-slate-800 rounded-lg';
+          empty.textContent = 'No saved targets yet. Profile a startup and click "Save Target Config".';
+          container.appendChild(empty);
+          return;
+        }
+
+        targets.forEach((t) => {
+          const card = document.createElement('div');
+          card.className = 'rounded-lg bg-[#0b0f18] border border-slate-800 hover:border-slate-700 p-3 space-y-2 transition';
+
+          const top = document.createElement('div');
+          top.className = 'flex items-start justify-between gap-2';
+
+          const infoBtn = document.createElement('button');
+          infoBtn.type = 'button';
+          infoBtn.className = 'text-left flex-1';
+          infoBtn.addEventListener('click', () => populateFormFromTarget(t));
+
+          const nameEl = document.createElement('div');
+          nameEl.className = 'text-sm font-medium text-white hover:text-orange-400 transition';
+          nameEl.textContent = t.startup_name || t.slug;
+
+          const metaEl = document.createElement('div');
+          metaEl.className = 'text-[11px] text-slate-400 mt-0.5';
+          const qLen = (t.queries || []).length;
+          const seenLen = t.seen_count || 0;
+          metaEl.textContent = `${qLen} queries · ${seenLen} seen URLs`;
+
+          infoBtn.appendChild(nameEl);
+          infoBtn.appendChild(metaEl);
+
+          const actions = document.createElement('div');
+          actions.className = 'flex items-center gap-1';
+
+          const resetBtn = document.createElement('button');
+          resetBtn.type = 'button';
+          resetBtn.title = 'Clear seen URLs history';
+          resetBtn.className = 'text-[11px] px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300';
+          resetBtn.textContent = 'Reset Seen';
+          resetBtn.addEventListener('click', async () => {
+            try {
+              await apiJson(`/api/targets/${encodeURIComponent(t.slug)}/clear-seen`, { method: 'POST' });
+              showToast(`Cleared seen URLs for ${t.startup_name}.`, 'success');
+              loadSavedTargets();
+            } catch (err) {
+              showToast(err.message, 'error');
+            }
+          });
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.title = 'Delete target config';
+          delBtn.className = 'text-[11px] px-1.5 py-0.5 rounded bg-slate-800 hover:bg-rose-900/70 text-slate-400 hover:text-rose-200';
+          delBtn.textContent = '×';
+          delBtn.addEventListener('click', async () => {
+            try {
+              await apiJson(`/api/targets/${encodeURIComponent(t.slug)}`, { method: 'DELETE' });
+              showToast(`Deleted target ${t.startup_name}.`, 'info');
+              loadSavedTargets();
+            } catch (err) {
+              showToast(err.message, 'error');
+            }
+          });
+
+          actions.appendChild(resetBtn);
+          actions.appendChild(delBtn);
+          top.appendChild(infoBtn);
+          top.appendChild(actions);
+          card.appendChild(top);
+          container.appendChild(card);
+        });
+      } catch (err) {
+        container.replaceChildren();
+        const errDiv = document.createElement('div');
+        errDiv.className = 'text-xs text-rose-400 py-3';
+        errDiv.textContent = `Failed to load targets: ${err.message}`;
+        container.appendChild(errDiv);
+      }
+    }
+
+    function populateFormFromTarget(t) {
+      $('startupName').value = t.startup_name || '';
+      $('websiteUrl').value = t.website_url || '';
+      $('productSummary').value = t.product_summary || '';
+      $('competitorsInput').value = (t.competitors || []).join(', ');
+      $('queriesInput').value = (t.queries || []).join('\n');
+      $('daysBack').value = t.days_back || 7;
+      $('minScore').value = t.min_score || 7;
+      $('slackWebhook').value = t.slack_webhook_url || '';
+      renderCompetitorChips();
+      updateQueryCount();
+      showToast(`Loaded target "${t.startup_name}"`, 'success');
+    }
+
+    function clearForm() {
+      $('startupName').value = '';
+      $('websiteUrl').value = '';
+      $('productSummary').value = '';
+      $('competitorsInput').value = '';
+      $('queriesInput').value = '';
+      $('daysBack').value = 7;
+      $('minScore').value = 7;
+      $('slackWebhook').value = '';
+      renderCompetitorChips();
+      updateQueryCount();
+    }
+
+    function renderSourceHealth(statuses, fetchStats, scoringStats, geminiError) {
+      $('healthSection').classList.remove('hidden');
+
+      const rawCount = fetchStats.total_unique_fetched ?? scoringStats.total_evaluated ?? 0;
+      const noiseCount = state.lastScan?.noise_filtered_count ?? scoringStats.noise_filtered_count ?? 0;
+      const qualifiedCount = (state.lastScan?.qualified_leads || []).length;
+      const engineUsed = state.lastScan?.engine_used || scoringStats.engine_used || 'Zero-API Local Engine';
+      const costTag = engineUsed === 'Zero-API Local Engine' ? '0 API calls' : engineUsed;
+      $('scanSummaryStrip').textContent =
+        `Scanned ${rawCount} raw posts -> Filtered ${noiseCount} noise -> Found ${qualifiedCount} high-intent leads (${costTag})`;
+
+      const funnel = $('funnelStats');
+      funnel.replaceChildren();
+      const pills = [
+        { label: `Unique Fetched: ${rawCount}`, cls: 'bg-slate-800 text-slate-200 border-slate-700' },
+        { label: `Seen Skipped: ${fetchStats.already_seen_skipped ?? 0}`, cls: 'bg-slate-800 text-slate-400 border-slate-700' },
+        { label: `Noise Filtered: ${noiseCount}`, cls: 'bg-amber-500/15 text-amber-300 border-amber-500/30' },
+        { label: `Qualified: ${qualifiedCount}`, cls: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' },
+      ];
+      pills.forEach((p) => {
+        const span = document.createElement('span');
+        span.className = `px-2.5 py-1 rounded-md border ${p.cls}`;
+        span.textContent = p.label;
+        funnel.appendChild(span);
+      });
+
+      const errBox = $('geminiErrorBox');
+      const batchErrs = scoringStats.batch_errors || [];
+      if (geminiError || batchErrs.length) {
+        errBox.classList.remove('hidden');
+        errBox.textContent = geminiError || `Partial scoring errors: ${batchErrs.join(' | ')}`;
+      } else {
+        errBox.classList.add('hidden');
+        errBox.textContent = '';
+      }
+
+      const grid = $('sourceHealthGrid');
+      grid.replaceChildren();
+      const badgeStyles = {
+        ok: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+        partial: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+        rate_limited: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+        blocked: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+        error: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+        skipped: 'bg-slate-800 text-slate-400 border-slate-700',
+      };
+
+      (statuses || []).forEach((st) => {
+        const card = document.createElement('div');
+        card.className = 'rounded-lg bg-[#0b0f18] border border-slate-800 p-3 space-y-1.5';
+
+        const header = document.createElement('div');
+        header.className = 'flex items-center justify-between gap-2';
+
+        const title = document.createElement('span');
+        title.className = 'text-xs font-semibold text-white';
+        title.textContent = st.label || st.source;
+
+        const badge = document.createElement('span');
+        badge.className = `text-[11px] px-2 py-0.5 rounded border uppercase font-medium ${badgeStyles[st.status] || badgeStyles.skipped}`;
+        badge.textContent = `${st.status} · ${st.fetched_count ?? 0}`;
+
+        const msg = document.createElement('p');
+        msg.className = 'text-[11px] text-slate-400 leading-relaxed';
+        msg.textContent = st.message || '';
+
+        header.appendChild(title);
+        header.appendChild(badge);
+        card.appendChild(header);
+        card.appendChild(msg);
+        grid.appendChild(card);
+      });
+    }
+
+    function formatTimeLabel(isoStr) {
+      if (!isoStr) return 'recent';
+      const d = new Date(isoStr);
+      if (Number.isNaN(d.getTime())) return isoStr;
+      return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+    }
+
+    function resizeDmBox() {
+      const dmEl = $('founderDmOutput');
+      dmEl.style.height = 'auto';
+      dmEl.style.height = `${Math.max(dmEl.scrollHeight + 10, 165)}px`;
+    }
+
+    function updateDmSelectedBadge() {
+      const count = state.selectedDmLeadIds.size;
+      $('dmSelectedBadge').textContent = `${count} lead${count === 1 ? '' : 's'} selected`;
+    }
+
+    function formatStartupDisplayName(name) {
+      const cleaned = String(name || '').trim();
+      if (!cleaned) return 'Startup';
+      if (cleaned === cleaned.toLowerCase()) {
+        if (cleaned.includes(' ')) {
+          return cleaned.split(/\s+/).map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+        }
+        return cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
+      }
+      return cleaned;
+    }
+
+    function stripLeadingPlatform(summary, platform) {
+      let cleaned = String(summary || '').trim().replace(/\.+$/, '');
+      if (platform) {
+        const escaped = platform.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        cleaned = cleaned.replace(new RegExp(`^${escaped}\\s+`, 'i'), '').trim();
+      }
+      if (cleaned) {
+        cleaned = cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
+      }
+      return cleaned || 'Active buying intent detected';
+    }
+
+    function buildFounderDmFromSelected() {
+      const scan = state.lastScan;
+      if (!scan) return;
+      const startupName = formatStartupDisplayName($('startupName').value);
+      const allLeads = scan.qualified_leads || [];
+      const selectedLeads = allLeads.filter((l) => state.selectedDmLeadIds.has(l.id));
+
+      updateDmSelectedBadge();
+
+      let dmText = '';
+      if (!selectedLeads.length) {
+        dmText = [
+          `Hey ${startupName} team — ran a live buying-signal scan across HN, Bluesky, Reddit, and GitHub for your space.`,
+          'Check "Include in DM" on any qualified lead card below to embed verified links here.',
+          'Happy to pipe a free 7-day automated Slack feed delivering fresh buyer signals every morning if helpful?',
+        ].join('\n');
+      } else {
+        const plural = selectedLeads.length === 1 ? '' : 's';
+        const lines = [
+          `Hey ${startupName} team — ran a live buying-signal scan across HN, Bluesky, Reddit, and GitHub and spotted ${selectedLeads.length} high-intent thread${plural}:`,
+        ];
+        selectedLeads.forEach((lead, idx) => {
+          const platform = String(lead.source_label || lead.source || 'Web').trim();
+          const summary = stripLeadingPlatform(lead.why || lead.title || 'Active buying intent', platform);
+          lines.push(`${idx + 1}. [${platform}] ${summary} — ${lead.url}`);
+        });
+        lines.push('Want me to pipe a free 7-day automated Slack feed so your team gets these high-intent buyer leads every morning?');
+        dmText = lines.join('\n');
+      }
+
+      $('outreachSection').classList.remove('hidden');
+      $('founderDmOutput').value = dmText;
+      resizeDmBox();
+    }
+
+    function renderLeads() {
+      const scan = state.lastScan;
+      if (!scan) return;
+
+      $('leadsSection').classList.remove('hidden');
+      const allLeads = scan.qualified_leads || [];
+      const filtered = state.activeSourceFilter === 'all'
+        ? allLeads
+        : allLeads.filter((l) => l.source === state.activeSourceFilter);
+
+      $('qualifiedCount').textContent = String(allLeads.length);
+
+      const container = $('leadsContainer');
+      container.replaceChildren();
+
+      if (!filtered.length) {
+        const empty = document.createElement('div');
+        empty.className = 'rounded-lg border border-dashed border-slate-800 p-6 text-center text-sm text-slate-400';
+        empty.textContent = 'No leads matched this filter and minimum intent score. Try lowering Min Intent Score or widening queries.';
+        container.appendChild(empty);
+        return;
+      }
+
+      filtered.forEach((lead) => {
+        const card = document.createElement('article');
+        card.className = 'rounded-xl bg-[#0b0f18] border border-slate-800 hover:border-slate-700 p-4 space-y-3 transition';
+
+        // Top metadata row
+        const topRow = document.createElement('div');
+        topRow.className = 'flex flex-wrap items-center justify-between gap-2';
+
+        const leftBadges = document.createElement('div');
+        leftBadges.className = 'flex flex-wrap items-center gap-2';
+
+        const scoreBadge = document.createElement('span');
+        const isTop = lead.score >= 9;
+        scoreBadge.className = isTop
+          ? 'px-2.5 py-0.5 rounded-md text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+          : 'px-2.5 py-0.5 rounded-md text-xs font-bold bg-sky-500/20 text-sky-300 border border-sky-500/40';
+        scoreBadge.textContent = `${lead.score}/10 Intent`;
+
+        const sourceColors = {
+          hacker_news: 'bg-orange-500/15 text-orange-300 border-orange-500/30',
+          bluesky: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
+          reddit: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+          github: 'bg-purple-500/15 text-purple-300 border-purple-500/30',
+        };
+        const srcBadge = document.createElement('span');
+        srcBadge.className = `px-2 py-0.5 rounded-md text-[11px] font-medium border ${sourceColors[lead.source] || 'bg-slate-800 text-slate-300 border-slate-700'}`;
+        srcBadge.textContent = lead.source_label || lead.source;
+
+        const queryBadge = document.createElement('span');
+        queryBadge.className = 'px-2 py-0.5 rounded-md text-[11px] font-mono bg-slate-800/90 text-slate-300 border border-slate-700/80';
+        queryBadge.textContent = lead.matched_query || '';
+
+        leftBadges.appendChild(scoreBadge);
+        leftBadges.appendChild(srcBadge);
+        if (lead.matched_query) leftBadges.appendChild(queryBadge);
+
+        if (lead.previously_seen) {
+          const seenBadge = document.createElement('span');
+          seenBadge.className = 'px-2 py-0.5 rounded-md text-[11px] bg-slate-800 text-slate-400 border border-slate-700';
+          seenBadge.textContent = 'Previously Seen';
+          leftBadges.appendChild(seenBadge);
+        }
+
+        const metaRight = document.createElement('div');
+        metaRight.className = 'flex items-center gap-2.5 text-[11px] text-slate-400';
+
+        const authorTime = document.createElement('span');
+        authorTime.textContent = `${lead.author || 'unknown'} · ${formatTimeLabel(lead.created_at)}`;
+
+        const includeLabel = document.createElement('label');
+        includeLabel.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-slate-800/90 hover:bg-slate-800 border border-slate-700 text-slate-200 cursor-pointer select-none transition';
+
+        const includeChk = document.createElement('input');
+        includeChk.type = 'checkbox';
+        includeChk.className = 'dmIncludeCheck accent-emerald-500';
+        includeChk.checked = state.selectedDmLeadIds.has(lead.id);
+        includeChk.addEventListener('change', () => {
+          if (includeChk.checked) {
+            state.selectedDmLeadIds.add(lead.id);
+          } else {
+            state.selectedDmLeadIds.delete(lead.id);
+          }
+          buildFounderDmFromSelected();
+        });
+
+        const includeText = document.createElement('span');
+        includeText.textContent = 'Include in DM';
+
+        includeLabel.appendChild(includeChk);
+        includeLabel.appendChild(includeText);
+        metaRight.appendChild(authorTime);
+        metaRight.appendChild(includeLabel);
+
+        topRow.appendChild(leftBadges);
+        topRow.appendChild(metaRight);
+
+        // Title link
+        const titleLink = document.createElement('a');
+        titleLink.href = safeUrl(lead.url);
+        titleLink.target = '_blank';
+        titleLink.rel = 'noopener noreferrer';
+        titleLink.className = 'block text-sm sm:text-base font-semibold text-white hover:text-orange-400 transition leading-snug';
+        titleLink.textContent = lead.title || lead.url;
+
+        // Post snippet
+        if (lead.body) {
+          const snippet = document.createElement('p');
+          snippet.className = 'text-xs text-slate-400 leading-relaxed line-clamp-3';
+          snippet.textContent = lead.body;
+          card.appendChild(topRow);
+          card.appendChild(titleLink);
+          card.appendChild(snippet);
+        } else {
+          card.appendChild(topRow);
+          card.appendChild(titleLink);
+        }
+
+        // Matched intent signals pills
+        const matchedSignals = Array.isArray(lead.matched_signals) ? lead.matched_signals : [];
+        if (matchedSignals.length) {
+          const sigRow = document.createElement('div');
+          sigRow.className = 'flex flex-wrap items-center gap-1.5';
+          const sigLabel = document.createElement('span');
+          sigLabel.className = 'text-[11px] text-slate-400 mr-0.5';
+          sigLabel.textContent = 'Matched signals:';
+          sigRow.appendChild(sigLabel);
+          matchedSignals.forEach((sig) => {
+            const pill = document.createElement('span');
+            pill.className = 'px-2 py-0.5 rounded bg-amber-500/10 text-amber-300 border border-amber-500/30 font-mono text-[11px]';
+            pill.textContent = sig;
+            sigRow.appendChild(pill);
+          });
+          card.appendChild(sigRow);
+        }
+
+        // Why High-Intent callout
+        const whyBox = document.createElement('div');
+        whyBox.className = 'rounded-lg bg-emerald-950/25 border border-emerald-500/25 px-3 py-2 text-xs text-emerald-100';
+        const whyLabel = document.createElement('span');
+        whyLabel.className = 'font-semibold text-emerald-300 mr-1.5';
+        whyLabel.textContent = 'Why High-Intent:';
+        const whyText = document.createElement('span');
+        whyText.textContent = lead.why || '';
+        whyBox.appendChild(whyLabel);
+        whyBox.appendChild(whyText);
+
+        // Suggested Reply box + copy
+        const replyBox = document.createElement('div');
+        replyBox.className = 'rounded-lg bg-[#0f1522] border border-slate-800 px-3 py-2.5 flex flex-col sm:flex-row sm:items-start justify-between gap-2.5';
+
+        const replyWrap = document.createElement('div');
+        replyWrap.className = 'text-xs text-slate-200 leading-relaxed';
+        const replyLabel = document.createElement('div');
+        replyLabel.className = 'text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1';
+        replyLabel.textContent = 'Suggested Reply (Helpful & Non-Spammy)';
+        const replyText = document.createElement('p');
+        replyText.textContent = lead.suggested_reply || '';
+        replyWrap.appendChild(replyLabel);
+        replyWrap.appendChild(replyText);
+
+        const copyReplyBtn = document.createElement('button');
+        copyReplyBtn.type = 'button';
+        copyReplyBtn.className = 'shrink-0 self-start px-2.5 py-1.5 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-medium text-slate-200 transition';
+        copyReplyBtn.textContent = 'Copy Reply';
+        copyReplyBtn.addEventListener('click', async () => {
+          await navigator.clipboard.writeText(lead.suggested_reply || '');
+          copyReplyBtn.textContent = 'Copied!';
+          setTimeout(() => { copyReplyBtn.textContent = 'Copy Reply'; }, 1600);
+        });
+
+        replyBox.appendChild(replyWrap);
+        replyBox.appendChild(copyReplyBtn);
+
+        card.appendChild(whyBox);
+        card.appendChild(replyBox);
+        container.appendChild(card);
+      });
+    }
+
+    // Event bindings
+    $('competitorsInput').addEventListener('input', renderCompetitorChips);
+    $('queriesInput').addEventListener('input', updateQueryCount);
+    $('refreshEnvBtn').addEventListener('click', checkHealth);
+    $('newTargetBtn').addEventListener('click', clearForm);
+
+    $('fillSampleBtn').addEventListener('click', () => {
+      populateFormFromTarget({
+        startup_name: 'PostHog',
+        website_url: 'https://posthog.com',
+        product_summary: 'Open-source developer platform for product analytics, session replay, feature flags, and A/B testing.',
+        competitors: ['Mixpanel', 'Amplitude', 'Heap', 'FullStory', 'LaunchDarkly'],
+        queries: [
+          'Mixpanel alternative',
+          'Amplitude too expensive',
+          'session replay open source',
+          'product analytics self hosted',
+          'LaunchDarkly alternative',
+          'Heap analytics slow',
+        ],
+        days_back: 7,
+        min_score: 7,
+      });
+    });
+
+    $('fetchUrlBtn').addEventListener('click', async () => {
+      const url = $('websiteUrl').value.trim();
+      if (!url) {
+        showToast('Enter a website URL first.', 'warn');
+        return;
+      }
+      $('fetchUrlBtn').disabled = true;
+      $('fetchUrlBtn').textContent = 'Fetching...';
+      try {
+        const res = await apiJson('/api/fetch-url', {
+          method: 'POST',
+          body: JSON.stringify({ url }),
+        });
+        const summaryText = res.description || res.title || res.text.slice(0, 260);
+        if (summaryText) {
+          $('productSummary').value = summaryText;
+          showToast('Fetched basic page summary from website.', 'success');
+        } else {
+          showToast('Page loaded, but no meta description found.', 'warn');
+        }
+      } catch (err) {
+        showToast(`Website fetch failed: ${err.message}`, 'error');
+      } finally {
+        $('fetchUrlBtn').disabled = false;
+        $('fetchUrlBtn').textContent = 'Fetch Text';
+      }
+    });
+
+    $('autoStrategyBtn').addEventListener('click', async () => {
+      const startupName = $('startupName').value.trim();
+      if (!startupName) {
+        showToast('Enter a YC Startup Name first.', 'warn');
+        return;
+      }
+      $('autoStrategyBtn').disabled = true;
+      $('strategySpinner').classList.remove('hidden');
+      try {
+        const res = await apiJson('/api/strategy', {
+          method: 'POST',
+          body: JSON.stringify({
+            startup_name: startupName,
+            product_summary: $('productSummary').value.trim(),
+            website_url: $('websiteUrl').value.trim(),
+            competitors: getCompetitors(),
+          }),
+        });
+        if (res.product_summary) $('productSummary').value = res.product_summary;
+        if (res.competitors?.length) $('competitorsInput').value = res.competitors.join(', ');
+        if (res.queries?.length) $('queriesInput').value = res.queries.join('\n');
+        renderCompetitorChips();
+        updateQueryCount();
+        showToast(`Generated ${res.competitors?.length || 0} competitors and ${res.queries?.length || 0} queries via ${res.model_used}.`, 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        $('autoStrategyBtn').disabled = false;
+        $('strategySpinner').classList.add('hidden');
+      }
+    });
+
+    $('runScanBtn').addEventListener('click', async () => {
+      const startupName = $('startupName').value.trim();
+      const queries = getQueries();
+      const enabledSources = getEnabledSources();
+
+      if (!startupName) {
+        showToast('Enter a YC Startup Name before scanning.', 'warn');
+        return;
+      }
+      if (!queries.length) {
+        showToast('Add at least one search query (or click Auto-Generate Strategy).', 'warn');
+        return;
+      }
+      if (!enabledSources.length) {
+        showToast('Enable at least one signal source.', 'warn');
+        return;
+      }
+
+      $('runScanBtn').disabled = true;
+      $('scanSpinner').classList.remove('hidden');
+      $('liveProgress').classList.remove('hidden');
+      $('liveProgressText').textContent = `Querying ${enabledSources.join(', ')} across ${queries.length} queries & scoring intent...`;
+
+      try {
+        const res = await apiJson('/api/scan', {
+          method: 'POST',
+          body: JSON.stringify({
+            startup_name: startupName,
+            website_url: $('websiteUrl').value.trim(),
+            product_summary: $('productSummary').value.trim(),
+            competitors: getCompetitors(),
+            queries,
+            days_back: Number($('daysBack').value || 7),
+            min_score: Number($('minScore').value || 7),
+            include_seen: $('includeSeen').checked,
+            enabled_sources: enabledSources,
+          }),
+        });
+        state.lastScan = res;
+        state.selectedDmLeadIds = new Set();
+        const minThreshold = Number($('minScore').value || 7);
+        const preferredLeads = (res.qualified_leads || []).filter((lead) => Number(lead.score || 0) >= 7);
+        const initialDmLeads = (preferredLeads.length ? preferredLeads : (res.qualified_leads || []).filter((lead) => Number(lead.score || 0) >= minThreshold)).slice(0, 3);
+        initialDmLeads.forEach((lead) => state.selectedDmLeadIds.add(lead.id));
+
+        renderSourceHealth(res.source_statuses, res.fetch_stats, res.scoring_stats, res.gemini_error);
+
+        if (state.selectedDmLeadIds.size > 0 && res.engine_used === 'Zero-API Local Engine') {
+          buildFounderDmFromSelected();
+        } else if (res.founder_dm && res.founder_dm.trim()) {
+          updateDmSelectedBadge();
+          $('outreachSection').classList.remove('hidden');
+          $('founderDmOutput').value = res.founder_dm;
+          resizeDmBox();
+        } else {
+          $('outreachSection').classList.add('hidden');
+          $('founderDmOutput').value = '';
+        }
+        renderLeads();
+        loadSavedTargets();
+
+        if (res.gemini_error) {
+          showToast(res.gemini_error, 'warn');
+        } else {
+          showToast(`Scan complete: ${res.qualified_leads.length} qualified buying leads found.`, 'success');
+        }
+      } catch (err) {
+        showToast(`Scan failed: ${err.message}`, 'error');
+      } finally {
+        $('runScanBtn').disabled = false;
+        $('scanSpinner').classList.add('hidden');
+        $('liveProgress').classList.add('hidden');
+      }
+    });
+
+    $('saveTargetBtn').addEventListener('click', async () => {
+      const startupName = $('startupName').value.trim();
+      if (!startupName) {
+        showToast('Enter a Startup Name before saving.', 'warn');
+        return;
+      }
+      try {
+        const res = await apiJson('/api/targets', {
+          method: 'POST',
+          body: JSON.stringify({
+            startup_name: startupName,
+            website_url: $('websiteUrl').value.trim(),
+            product_summary: $('productSummary').value.trim(),
+            competitors: getCompetitors(),
+            queries: getQueries(),
+            days_back: Number($('daysBack').value || 7),
+            min_score: Number($('minScore').value || 7),
+            slack_webhook_url: $('slackWebhook').value.trim(),
+          }),
+        });
+        showToast(`Saved config to ${res.path}`, 'success');
+        loadSavedTargets();
+      } catch (err) {
+        showToast(`Save failed: ${err.message}`, 'error');
+      }
+    });
+
+    $('testSlackBtn').addEventListener('click', async () => {
+      const startupName = $('startupName').value.trim() || 'YC Target';
+      $('testSlackBtn').disabled = true;
+      try {
+        await apiJson('/api/slack/test', {
+          method: 'POST',
+          body: JSON.stringify({
+            webhook_url: $('slackWebhook').value.trim(),
+            startup_name: startupName,
+            qualified_leads: (state.lastScan?.qualified_leads || []).slice(0, 3),
+            founder_dm: $('founderDmOutput').value.trim(),
+            is_test: true,
+          }),
+        });
+        showToast('Test alert delivered to Slack webhook!', 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        $('testSlackBtn').disabled = false;
+      }
+    });
+
+    $('copyDmBtn').addEventListener('click', async () => {
+      const text = $('founderDmOutput').value;
+      if (!text.trim()) {
+        showToast('No Founder DM text to copy yet.', 'warn');
+        return;
+      }
+      await navigator.clipboard.writeText(text);
+      $('copyDmBtn').textContent = 'Copied!';
+      setTimeout(() => { $('copyDmBtn').textContent = 'Copy Founder DM'; }, 1600);
+    });
+
+    $('downloadBriefBtn').addEventListener('click', async () => {
+      const startupName = $('startupName').value.trim() || 'YC Startup';
+      try {
+        const resp = await fetch('/api/brief', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            startup_name: startupName,
+            website_url: $('websiteUrl').value.trim(),
+            product_summary: $('productSummary').value.trim(),
+            founder_dm: $('founderDmOutput').value.trim(),
+            qualified_leads: state.lastScan?.qualified_leads || [],
+            source_statuses: state.lastScan?.source_statuses || [],
+            min_score: Number($('minScore').value || 7),
+            days_back: Number($('daysBack').value || 7),
+            engine_used: state.lastScan?.engine_used || 'Zero-API Local Engine',
+          }),
+        });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const blob = await resp.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'outreach_brief.md';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('Downloaded outreach_brief.md', 'success');
+      } catch (err) {
+        showToast(`Download failed: ${err.message}`, 'error');
+      }
+    });
+
+    document.querySelectorAll('.filterTab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.activeSourceFilter = btn.dataset.filter;
+        document.querySelectorAll('.filterTab').forEach((el) => {
+          if (el.dataset.filter === state.activeSourceFilter) {
+            el.className = 'filterTab px-2.5 py-1 rounded-md bg-orange-500 text-slate-950 font-semibold';
+          } else {
+            el.className = 'filterTab px-2.5 py-1 rounded-md bg-slate-800 text-slate-300 hover:bg-slate-700';
+          }
+        });
+        renderLeads();
+      });
+    });
+
+    // Boot
+    checkHealth();
+    loadSavedTargets();
+  </script>
+</body>
+</html>
