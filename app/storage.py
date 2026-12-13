@@ -1,14 +1,24 @@
 from __future__ import annotations
 
 import json
+import os
 import re
+import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-TARGETS_DIR = BASE_DIR / "targets"
-DATA_DIR = BASE_DIR / "data"
+BUNDLED_TARGETS_DIR = BASE_DIR / "targets"
+BUNDLED_DATA_DIR = BASE_DIR / "data"
+
+if os.getenv("VERCEL"):
+    _WRITABLE_ROOT = Path(tempfile.gettempdir()) / "signalradar"
+    TARGETS_DIR = _WRITABLE_ROOT / "targets"
+    DATA_DIR = _WRITABLE_ROOT / "data"
+else:
+    TARGETS_DIR = BUNDLED_TARGETS_DIR
+    DATA_DIR = BUNDLED_DATA_DIR
 
 
 def ensure_dirs() -> None:
@@ -88,6 +98,10 @@ def load_target_config(slug_or_path: str | Path) -> dict[str, Any]:
             path = rel_candidate
         else:
             path = get_target_path(str(slug_or_path))
+            if not path.exists() and TARGETS_DIR != BUNDLED_TARGETS_DIR:
+                bundled_path = BUNDLED_TARGETS_DIR / f"{slugify(str(slug_or_path))}.json"
+                if bundled_path.exists():
+                    path = bundled_path
 
     if not path.exists():
         raise FileNotFoundError(f"Target config not found: {path}")
@@ -103,18 +117,27 @@ def list_target_configs() -> list[dict[str, Any]]:
     """List all saved startup configs sorted by most recently updated."""
     ensure_dirs()
     configs: list[dict[str, Any]] = []
-    for path in sorted(TARGETS_DIR.glob("*.json")):
-        try:
-            data = json.loads(path.read_text(encoding="utf-8"))
-            if not isinstance(data, dict):
+    seen_slugs: set[str] = set()
+    search_dirs = [TARGETS_DIR]
+    if TARGETS_DIR != BUNDLED_TARGETS_DIR and BUNDLED_TARGETS_DIR.exists():
+        search_dirs.append(BUNDLED_TARGETS_DIR)
+
+    for directory in search_dirs:
+        for path in sorted(directory.glob("*.json")):
+            try:
+                data = json.loads(path.read_text(encoding="utf-8"))
+                if not isinstance(data, dict):
+                    continue
+                slug = slugify(str(data.get("slug") or path.stem))
+                if slug in seen_slugs:
+                    continue
+                seen_slugs.add(slug)
+                data["slug"] = slug
+                data["config_path"] = f"targets/{path.name}"
+                data["seen_count"] = len(load_seen_urls(slug))
+                configs.append(data)
+            except (OSError, json.JSONDecodeError):
                 continue
-            slug = slugify(str(data.get("slug") or path.stem))
-            data["slug"] = slug
-            data["config_path"] = f"targets/{path.name}"
-            data["seen_count"] = len(load_seen_urls(slug))
-            configs.append(data)
-        except (OSError, json.JSONDecodeError):
-            continue
 
     configs.sort(key=lambda item: str(item.get("updated_at") or ""), reverse=True)
     return configs

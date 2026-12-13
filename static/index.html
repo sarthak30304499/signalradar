@@ -35,6 +35,51 @@
 </head>
 <body class="text-slate-100 antialiased min-h-screen flex flex-col">
 
+  <!-- Unique Access Code Lock Screen -->
+  <div id="lockOverlay" class="fixed inset-0 z-50 flex items-center justify-center px-4 bg-[#07090e]/95 backdrop-blur-md">
+    <div class="w-full max-w-md rounded-2xl bg-[#111520] border border-slate-800 p-6 sm:p-8 shadow-2xl space-y-5">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="h-10 w-10 rounded-xl bg-gradient-to-br from-orange-500 to-amber-500 flex items-center justify-center shadow-lg shadow-orange-500/20 text-slate-950">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-base font-semibold text-white">Dashboard Locked</h2>
+            <p class="text-xs text-slate-400">SignalRadar Private Workspace</p>
+          </div>
+        </div>
+        <a href="/" class="text-xs text-slate-400 hover:text-white transition">← Landing</a>
+      </div>
+
+      <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+        Enter your unique access code to unlock the live buying-signal engine, saved YC targets, and Slack alerts.
+      </p>
+
+      <form id="unlockForm" class="space-y-3">
+        <div>
+          <label for="accessCodeInput" class="block text-xs font-medium text-slate-300 mb-1.5">
+            Unique Access Code
+          </label>
+          <input id="accessCodeInput" type="password" autocomplete="current-password" required
+            placeholder="Enter access code..."
+            class="w-full rounded-xl bg-[#090c12] border border-slate-700/80 focus:border-orange-500 focus:outline-none px-4 py-3 text-sm font-mono text-white placeholder-slate-500" />
+        </div>
+
+        <div id="unlockError" class="hidden rounded-lg border border-rose-500/40 bg-rose-950/40 px-3 py-2 text-xs text-rose-200"></div>
+
+        <button id="unlockBtn" type="submit"
+          class="w-full py-3 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 disabled:opacity-60 text-slate-950 font-semibold text-sm shadow-lg shadow-orange-500/20 transition">
+          Unlock Dashboard →
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div id="dashboardShell" class="hidden min-h-screen flex flex-col">
+
   <!-- Top Header -->
   <header class="border-b border-slate-800/80 bg-[#0b0e14]/90 backdrop-blur sticky top-0 z-30">
     <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
@@ -63,6 +108,14 @@
         <button id="refreshEnvBtn" type="button"
           class="px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition">
           Re-check .env
+        </button>
+        <a href="/"
+          class="px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 hover:text-white transition">
+          Landing
+        </a>
+        <button id="lockDashboardBtn" type="button"
+          class="px-2.5 py-1 rounded-md bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-200 font-medium transition">
+          Lock
         </button>
       </div>
     </div>
@@ -320,6 +373,7 @@
 
     </main>
   </div>
+  </div>
 
   <script>
     const state = {
@@ -395,10 +449,14 @@
 
     async function apiJson(url, options = {}) {
       const resp = await fetch(url, {
+        credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
         ...options,
       });
       const data = await resp.json().catch(() => ({}));
+      if (resp.status === 401 && url !== '/api/unlock') {
+        showLockScreen('Session locked. Enter your unique access code.');
+      }
       if (!resp.ok) {
         const detail = data.detail;
         const msg = typeof detail === 'object' && detail !== null
@@ -1153,9 +1211,74 @@
       });
     });
 
+    function showLockScreen(errorMessage = '') {
+      $('dashboardShell').classList.add('hidden');
+      $('lockOverlay').classList.remove('hidden');
+      const errBox = $('unlockError');
+      if (errorMessage) {
+        errBox.textContent = errorMessage;
+        errBox.classList.remove('hidden');
+      } else {
+        errBox.textContent = '';
+        errBox.classList.add('hidden');
+      }
+      setTimeout(() => $('accessCodeInput').focus(), 50);
+    }
+
+    function unlockUi() {
+      $('lockOverlay').classList.add('hidden');
+      $('dashboardShell').classList.remove('hidden');
+      $('unlockError').classList.add('hidden');
+      checkHealth();
+      loadSavedTargets();
+    }
+
+    $('unlockForm').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const code = $('accessCodeInput').value.trim();
+      const btn = $('unlockBtn');
+      const errBox = $('unlockError');
+      errBox.classList.add('hidden');
+      btn.disabled = true;
+      btn.textContent = 'Unlocking...';
+      try {
+        await apiJson('/api/unlock', {
+          method: 'POST',
+          body: JSON.stringify({ code }),
+        });
+        $('accessCodeInput').value = '';
+        unlockUi();
+      } catch (err) {
+        errBox.textContent = err.message || 'Invalid access code.';
+        errBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Unlock Dashboard →';
+      }
+    });
+
+    $('lockDashboardBtn').addEventListener('click', async () => {
+      try {
+        await fetch('/api/lock', { method: 'POST', credentials: 'same-origin' });
+      } catch (_) {}
+      showLockScreen();
+    });
+
+    async function initAuthAndBoot() {
+      try {
+        const status = await apiJson('/api/auth/status');
+        if (status.unlocked) {
+          unlockUi();
+        } else {
+          showLockScreen();
+        }
+      } catch (err) {
+        showLockScreen('Unable to verify lock status. Please retry.');
+      }
+    }
+
     // Boot
-    checkHealth();
-    loadSavedTargets();
+    initAuthAndBoot();
   </script>
 </body>
 </html>
